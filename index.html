@@ -311,6 +311,50 @@ details .explain{margin-top:10px;animation:none}
   .tbl td:first-child{font-weight:700;font-size:.95rem;margin-bottom:2px}
   .tbl td:not(:first-child)::before{content:attr(data-l)"：";color:var(--muted);font-size:.8rem}
 }
+.nbody .cap{font-size:.78rem;color:var(--muted);text-align:center;margin:4px 0 0}
+.dg{margin:8px 0 18px;padding:12px 8px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.dg svg{display:block;width:100%;height:auto}
+.bl{font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--gold);margin-bottom:8px}
+.bl small{font-weight:400;color:var(--muted);letter-spacing:0}
+.b30{background:var(--gold-soft);border-radius:14px;padding:14px 16px;margin:0 0 18px}
+.b30 ul{margin-bottom:0}
+.b1p{border:2px solid var(--navy-2);border-radius:16px;padding:14px 16px;margin:0 0 18px;background:var(--card)}
+.b1p dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:.92rem}
+.b1p dt{font-weight:700;color:var(--navy-2);white-space:nowrap}
+:root[data-theme="dark"] .b1p dt{color:var(--sel)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .b1p dt{color:var(--sel)}}
+.b1p dd{margin:0}
+@media (max-width:420px){.b1p dl{grid-template-columns:1fr;gap:2px}.b1p dd{margin-bottom:8px}}
+.bcase{background:var(--sel-soft);border-left:4px solid var(--sel);border-radius:0 14px 14px 0;padding:12px 16px;margin:0 0 18px;font-size:.92rem}
+.bcase .bl{color:var(--sel)}
+.btree{margin:0 0 18px}
+.tn{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.tq{font-weight:700;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.tk{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--navy-2);color:#fff;font-size:.8rem;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.tb{display:flex;flex-direction:column;gap:6px;margin:8px 0 0 2.2rem}
+.ta{font-size:.88rem;border-radius:10px;padding:6px 10px;line-height:1.5}
+.ta.end{background:var(--ok-soft)}
+.ta.next{background:var(--surface);color:var(--muted)}
+.bflip{margin:0 0 18px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.fg{grid-template-columns:1fr}}
+.fc{position:relative;min-height:5.2rem;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;color:var(--ink);font-size:.9rem;line-height:1.5}
+.fc .fb{display:none}
+.fc.on{background:var(--ok-soft);border-color:var(--ok)}
+.fc.on .ff{display:none}.fc.on .fb{display:block}
+.bdet{margin:22px 0 8px}
+.acc{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px}
+.acc summary{cursor:pointer;padding:13px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"＋";color:var(--muted);flex:none}
+.acc[open] summary::after{content:"－"}
+.accb{padding:0 16px 8px}
+.pqw .pq{background:var(--sel-soft);margin:4px 0 20px}
+.pq{display:flex;flex-direction:column;gap:6px;margin:6px 0 16px;padding:10px 12px;border-radius:12px;background:var(--surface)}
+.pqb{align-self:flex-start;border:0;border-radius:999px;background:var(--navy-2);color:#fff;font-weight:700;padding:8px 16px;font-size:.88rem}
+.pqb:disabled{background:var(--line);color:var(--muted)}
+.pqi{font-size:.75rem;color:var(--muted);line-height:1.5}
+.goch{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:.85rem;color:var(--navy-2);margin:0 6px 12px 0}
 .dock .btn.nav{flex:0 0 auto;min-width:3.2rem;padding:14px 14px}
 </style>
 </head>
@@ -884,18 +928,100 @@ function scopeOf(note){
   if(!parts.length)return null;
   if(parts.some(p=>p==='錯題複習'))return {wrong:true,label:'錯題複習',list:reviewList()};
   if(parts.some(p=>p==='全部'))return {label:'全部題目',list:Q};
-  const ds=[],ks=[];
-  parts.forEach(p=>{const m=p.match(/^(階段|領域)\s*[:：]\s*(.+)$/);if(!m)return;(m[1]==='階段'?ds:ks).push(m[2].trim())});
-  const list=Q.filter(q=>ds.includes(q.d)||ks.includes(q.k));
+  const ds=[],ks=[],ids=[];
+  parts.forEach(p=>{const t=p.replace(/^題號\s*[:：]\s*/,'');if(/^(D\d|M)-\d{3}$/.test(t)){ids.push(t);return}
+    const m=p.match(/^(階段|領域)\s*[:：]\s*(.+)$/);if(!m)return;(m[1]==='階段'?ds:ks).push(m[2].trim())});
+  const list=Q.filter(q=>ds.includes(q.d)||ks.includes(q.k)||ids.includes(q.id));
   return {label:ds.concat(ks).join('、')||note.t,list};
 }
+/* ===== 講義：圖庫（內嵌 SVG，跟隨深淺色） ===== */
+const SVGF='font-family="inherit"';
+const DIAG={
+cycle:()=>{const ph=['I 業務理解','II 資料理解','III 資料準備','IV 模型開發','V 模型評估','VI 實際應用'];
+  const cx=170,cy=150,r=104;let s='';
+  ph.forEach((p,k)=>{const a=-Math.PI/2+k*Math.PI/3,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);
+    s+=`<g><rect x="${x-50}" y="${y-17}" width="100" height="34" rx="17" fill="var(--card)" stroke="var(--navy-2)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" ${SVGF}>${p}</text></g>`;});
+  let arcs='';for(let k=0;k<6;k++){const a1=-Math.PI/2+k*Math.PI/3+0.33,a2=-Math.PI/2+(k+1)*Math.PI/3-0.33;
+    arcs+=`<path d="M${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)} A${r} ${r} 0 0 1 ${cx+r*Math.cos(a2)} ${cy+r*Math.sin(a2)}" fill="none" stroke="var(--gold)" stroke-width="2" marker-end="url(#ah)"/>`;}
+  return `<svg viewBox="0 0 340 300" role="img" aria-label="CPMAI 六階段循環"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--gold)"/></marker></defs>${arcs}${s}
+  <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--navy-2)" ${SVGF}>每次迭代</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="12" fill="var(--muted)" ${SVGF}>有問題就退回前面階段</text></svg>`},
+lights:()=>{const rows=[['業務','問題明確','願意投資改變','ROI 足夠'],['資料','有需要的資料','量夠且拿得到','品質夠'],['技術／執行','技術與技能','能及時完成','使用情境合理']];
+  let s='';rows.forEach((r,y)=>{s+=`<text x="8" y="${48+y*62}" font-size="13" font-weight="700" fill="var(--ink)" ${SVGF}>${r[0]}</text>`;
+    for(let c=1;c<4;c++){const x=96+(c-1)*82;s+=`<circle cx="${x+30}" cy="${30+y*62}" r="12" fill="var(--ok)"/><text x="${x+30}" y="${60+y*62}" text-anchor="middle" font-size="11" fill="var(--muted)" ${SVGF}>${r[c]}</text>`;}});
+  return `<svg viewBox="0 0 340 200" role="img" aria-label="AI 通過不通過九盞燈">${s}</svg><p class="cap">九盞全綠才推進；任何紅燈就暫停；幾盞黃燈要先解決風險。</p>`},
+dikuw:()=>{const L=[['智慧','人類獨有的判斷'],['理解','常識、推論（AI 發展中）'],['知識','找模式、預測 ← AI 最適點'],['資訊','整理、報表（不需 AI）'],['資料','收集、儲存（不需 AI）']];
+  let s='';L.forEach((l,k)=>{const w=120+k*48,x=170-w/2,y=10+k*38,hit=k===2;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="32" rx="6" fill="${hit?'var(--gold-soft)':'var(--surface)'}" stroke="${hit?'var(--gold)':'var(--line)'}" stroke-width="${hit?2:1}"/><text x="170" y="${y+14}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" ${SVGF}>${l[0]}</text><text x="170" y="${y+27}" text-anchor="middle" font-size="10.5" fill="var(--muted)" ${SVGF}>${l[1]}</text>`;});
+  return `<svg viewBox="0 0 340 205" role="img" aria-label="DIKUW 金字塔">${s}</svg>`},
+envs:()=>{const B=[['模型開發與訓練','建模、訓練、調校','資料科學家、ML 工程師'],['大數據／資料工程','搬移、清理、標記','資料工程師'],['模型支架','模型周圍的介面、API','應用程式開發人員'],['模型實際應用','上線、擴充、版本控管','IT 營運']];
+  let s='';B.forEach((b,k)=>{const x=6+(k%2)*168,y=6+Math.floor(k/2)*92;
+    s+=`<rect x="${x}" y="${y}" width="160" height="84" rx="12" fill="var(--card)" stroke="var(--navy-2)" stroke-width="1.3"/><text x="${x+80}" y="${y+26}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" ${SVGF}>${b[0]}</text><text x="${x+80}" y="${y+48}" text-anchor="middle" font-size="11" fill="var(--muted)" ${SVGF}>${b[1]}</text><text x="${x+80}" y="${y+68}" text-anchor="middle" font-size="11" fill="var(--gold)" ${SVGF}>${b[2]}</text>`;});
+  return `<svg viewBox="0 0 340 192" role="img" aria-label="四種 AI 技術環境">${s}</svg><p class="cap">沒有一個平台能包辦四種環境；即使用第三方模型，仍然需要模型支架。</p>`},
+drift:()=>{const curve=(m,c)=>{let d='';for(let x=0;x<=300;x+=6){const y=150-110*Math.exp(-((x-m)**2)/(2*38*38));d+=(x?'L':'M')+(x+20)+' '+y;}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5"/>`};
+  return `<svg viewBox="0 0 340 190" role="img" aria-label="資料漂移示意">${curve(110,'var(--navy-2)')}${curve(190,'var(--bad)')}<line x1="20" y1="150" x2="320" y2="150" stroke="var(--line)"/>
+  <text x="105" y="30" text-anchor="middle" font-size="12" fill="var(--navy-2)" font-weight="700" ${SVGF}>訓練時的資料</text><text x="225" y="30" text-anchor="middle" font-size="12" fill="var(--bad)" font-weight="700" ${SVGF}>現在的資料</text>
+  <path d="M130 60 L175 60" stroke="var(--gold)" stroke-width="2" marker-end="url(#ah2)"/><defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--gold)"/></marker></defs>
+  <text x="170" y="178" text-anchor="middle" font-size="11.5" fill="var(--muted)" ${SVGF}>分布偏移 → 模型效能下降（模型漂移）→ 監控、重新訓練</text></svg>`},
+dart:()=>{const P=[['低偏差・低變異','理想',[[0,0],[3,-2],[-2,3],[2,2],[-3,-1]]],['低偏差・高變異','過擬合',[[0,-18],[16,8],[-17,6],[6,17],[-8,-15]]],['高偏差・低變異','欠擬合',[[16,-14],[19,-11],[14,-17],[20,-16],[17,-10]]],['高偏差・高變異','最糟',[[12,-22],[24,4],[-4,-22],[22,-14],[2,-6]]]];
+  let s='';P.forEach((p,k)=>{const cx=85+(k%2)*170,cy=62+Math.floor(k/2)*120;
+    [36,24,12].forEach((r,j)=>s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${j===2?'var(--gold-soft)':'none'}" stroke="var(--line)" stroke-width="1.5"/>`);
+    p[2].forEach(([dx,dy])=>s+=`<circle cx="${cx+dx}" cy="${cy+dy}" r="3.2" fill="var(--bad)"/>`);
+    s+=`<text x="${cx}" y="${cy+52}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" ${SVGF}>${p[0]}</text><text x="${cx}" y="${cy+67}" text-anchor="middle" font-size="11" fill="var(--muted)" ${SVGF}>${p[1]}</text>`;});
+  return `<svg viewBox="0 0 340 250" role="img" aria-label="偏差與變異飛鏢靶">${s}</svg>`},
+layers:()=>{const L=[['倫理的 AI','該做／不該做什麼','社會'],['負責任的 AI','合法、安全、有人當責','社會＋系統'],['透明的 AI','看得到系統與資料','系統'],['受治理的 AI','流程、稽核、控制','系統'],['可解釋的 AI','說得出單一決策的原因','技術']];
+  let s='';L.forEach((l,k)=>{const y=6+k*42;s+=`<rect x="6" y="${y}" width="250" height="36" rx="8" fill="${['var(--gold-soft)','var(--surface)','var(--sel-soft)','var(--surface)','var(--ok-soft)'][k]}" stroke="var(--line)"/><text x="18" y="${y+16}" font-size="13" font-weight="700" fill="var(--ink)" ${SVGF}>${k+1}　${l[0]}</text><text x="18" y="${y+30}" font-size="10.5" fill="var(--muted)" ${SVGF}>${l[1]}</text><text x="300" y="${y+23}" text-anchor="middle" font-size="11" fill="var(--gold)" ${SVGF}>${l[2]}</text>`;});
+  return `<svg viewBox="0 0 340 220" role="img" aria-label="全面可信 AI 框架五層次">${s}</svg>`},
+pipes:()=>`<svg viewBox="0 0 340 170" role="img" aria-label="訓練管道與推論管道">
+  ${['收集','清理','標記','切分','訓練'].map((t,k)=>`<rect x="${6+k*66}" y="22" width="58" height="34" rx="8" fill="var(--card)" stroke="var(--navy-2)"/><text x="${35+k*66}" y="44" text-anchor="middle" font-size="12" fill="var(--ink)" ${SVGF}>${t}</text>`).join('')}
+  <text x="6" y="14" font-size="12" font-weight="700" fill="var(--navy-2)" ${SVGF}>訓練管道（常為批次、需要標記）</text>
+  ${['真實資料','清理','格式轉換','模型預測'].map((t,k)=>`<rect x="${6+k*83}" y="112" width="74" height="34" rx="8" fill="var(--card)" stroke="var(--gold)"/><text x="${43+k*83}" y="134" text-anchor="middle" font-size="12" fill="var(--ink)" ${SVGF}>${t}</text>`).join('')}
+  <text x="6" y="104" font-size="12" font-weight="700" fill="var(--gold)" ${SVGF}>推論管道（常為即時、不需標記）</text>
+  <text x="6" y="165" font-size="11" fill="var(--muted)" ${SVGF}>推論資料要和訓練資料相似，否則結果會出乎意料</text></svg>`,
+deploy:()=>{const R=[['批次預測','準確優先、可離線','貸款評分'],['微服務','API 呼叫、可擴充','大量線上請求'],['即時預測','毫秒回應','臉部解鎖'],['串流學習','邊收資料邊學','即時翻譯']];
+  let s=`<line x1="20" y1="20" x2="320" y2="20" stroke="var(--gold)" stroke-width="2" marker-end="url(#ah3)"/><defs><marker id="ah3" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--gold)"/></marker></defs><text x="20" y="12" font-size="11" fill="var(--muted)" ${SVGF}>冷路徑：準確優先</text><text x="320" y="12" text-anchor="end" font-size="11" fill="var(--muted)" ${SVGF}>熱路徑：速度優先</text>`;
+  R.forEach((r,k)=>{const x=6+k*83;s+=`<rect x="${x}" y="34" width="77" height="92" rx="10" fill="var(--card)" stroke="var(--line)"/><text x="${x+38}" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)" ${SVGF}>${r[0]}</text><text x="${x+38}" y="82" text-anchor="middle" font-size="10.5" fill="var(--muted)" ${SVGF}>${r[1]}</text><text x="${x+38}" y="110" text-anchor="middle" font-size="10.5" fill="var(--gold)" ${SVGF}>${r[2]}</text>`;});
+  return `<svg viewBox="0 0 340 134" role="img" aria-label="與模型互動的四種方式">${s}</svg>`}
+};
+/* ===== 講義：Markdown（含區塊語法） ===== */
 function inlineMD(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
-function mdHTML(src){
+function idList(s){return String(s).split(/[、,，\s]+/).map(x=>x.trim()).filter(x=>/^(D\d|M)-\d{3}$/.test(x))}
+function idRange(ids){const L=[...new Set(ids)].map(x=>{const m=x.match(/^(.+)-(\d{3})$/);return {p:m[1],n:+m[2]}}).sort((a,b)=>a.p<b.p?-1:a.p>b.p?1:a.n-b.n);const out=[];
+  L.forEach(x=>{const l=out[out.length-1];if(l&&l.p===x.p&&l.b===x.n-1)l.b=x.n;else out.push({p:x.p,a:x.n,b:x.n})});
+  const f=n=>String(n).padStart(3,'0');return out.map(r=>r.a===r.b?`${r.p}-${f(r.a)}`:`${r.p}-${f(r.a)}～${f(r.b)}`).join('、')}
+function practiceBtn(ids,label,whole){
+  const have=ids.filter(id=>Q.some(q=>q.id===id));
+  return `<div class="pq"><button class="pqb" data-ids="${ids.join(',')}" data-label="${esc(label||'本節練習')}" ${have.length?'':'disabled'}>${have.length?`練習${whole?'本章':'本節'} ${have.length} 題`:(whole?'本章題目準備中':'本節題目準備中')}</button><span class="pqi">${whole?'本章對應題目':'對應題目'}：${ids.length?idRange(ids):'（題庫補充中）'}</span></div>`;
+}
+function inlineTokens(t,label){
+  let m=t.match(/^\[\[圖[:：](\w+)\]\]$/); if(m)return DIAG[m[1]]?`<figure class="dg">${DIAG[m[1]]()}</figure>`:'';
+  m=t.match(/^\[\[練習[:：](.*)\]\]$/); if(m)return practiceBtn(idList(m[1]),label);
+  m=t.match(/^\[\[本章題目[:：](.*)\]\]$/); if(m)return `<div class="pqw">${practiceBtn(idList(m[1]),'本章',true)}</div>`;
+  m=t.match(/^\[\[見[:：](.+?)(?:\|(.+))?\]\]$/); if(m)return `<button class="goch" data-ch="${esc(m[1])}">→ ${esc(m[2]||m[1])}</button>`;
+  return null;
+}
+function blockHTML(type,title,inner){
+  const T=esc(title||'');
+  if(type==='重點')return `<div class="b30"><div class="bl">30 秒重點</div>${mdHTML(inner.join('\n'))}</div>`;
+  if(type==='一頁'){const rows=inner.filter(l=>l.trim()).map(l=>{const k=l.indexOf('：');return k>0?[l.slice(0,k).trim().replace(/^[-•]\s*/,''),l.slice(k+1).trim()]:['',l.trim()]});
+    return `<div class="b1p"><div class="bl">一頁看懂${T?'　'+T:''}</div><dl>${rows.map(([k,v])=>`<dt>${inlineMD(k)}</dt><dd>${inlineMD(v)}</dd>`).join('')}</dl></div>`;}
+  if(type==='案例')return `<div class="bcase"><div class="bl">主線案例${T?'｜'+T:''}</div>${mdHTML(inner.join('\n'))}</div>`;
+  if(type==='決策樹'){const steps=inner.filter(l=>/^\s*\d+[.、]/.test(l)).map(l=>{const [q,...br]=l.replace(/^\s*\d+[.、]\s*/,'').split('|').map(x=>x.trim());return {q,br:br.map(b=>{const k=b.indexOf('→');return k<0?['',b]:[b.slice(0,k).trim(),b.slice(k+1).trim()]})}});
+    return `<div class="btree"><div class="bl">決策樹${T?'｜'+T:''}</div>${steps.map((s,k)=>`<div class="tn"><div class="tq"><span class="tk">${k+1}</span>${inlineMD(s.q)}</div><div class="tb">${s.br.map(([a,b])=>/^\d+$/.test(b)?`<span class="ta next"><b>${esc(a)}</b>　→ 看第 ${b} 步</span>`:`<span class="ta end"><b>${esc(a)}</b>　→ ${inlineMD(b)}</span>`).join('')}</div></div>`).join('')}</div>`;}
+  if(type==='翻卡'){const cards=inner.filter(l=>l.includes('||')).map(l=>l.split('||').map(x=>x.trim()));
+    return `<div class="bflip"><div class="bl">翻卡練習｜點一下看答案${T?'　'+T:''}</div><div class="fg">${cards.map(([a,b])=>`<button class="fc"><span class="ff">${inlineMD(a)}</span><span class="fb">${inlineMD(b)}</span></button>`).join('')}</div></div>`;}
+  if(type==='細節'){const secs=[];let cur=null;inner.forEach(l=>{const m=l.trim().match(/^##\s+(.+)$/);if(m){cur={t:m[1],b:[]};secs.push(cur)}else if(cur)cur.b.push(l)});
+    return `<div class="bdet"><div class="bl">完整細節　<small>點標題展開</small></div>${secs.map(s=>`<details class="acc"><summary>${inlineMD(s.t)}</summary><div class="accb">${mdHTML(s.b.join('\n'),s.t)}</div></details>`).join('')}</div>`;}
+  return mdHTML(inner.join('\n'));
+}
+function mdHTML(src,label){
   const lines=String(src).replace(/\r/g,'').split('\n'); let out='',i=0;
   const cells=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());
   while(i<lines.length){
     const l=lines[i], t=l.trim();
     if(!t){i++;continue}
+    const bm=t.match(/^:::\s*(\S+)\s*(.*)$/);
+    if(bm){i++;const inner=[];while(i<lines.length&&lines[i].trim()!==':::'){inner.push(lines[i]);i++}i++;out+=blockHTML(bm[1],bm[2],inner);continue}
+    const tk=inlineTokens(t,label); if(tk!==null){out+=tk;i++;continue}
     if(/^#{1,3}\s/.test(t)){out+=`<h2>${inlineMD(t.replace(/^#+\s*/,''))}</h2>`;i++;continue}
     if(t.startsWith('|')){
       const rows=[];while(i<lines.length&&lines[i].trim().startsWith('|')){rows.push(lines[i]);i++}
@@ -914,6 +1040,11 @@ function mdHTML(src){
     out+=`<p>${inlineMD(t)}</p>`;i++;
   }
   return out;
+}
+function bindNoteUI(root,note){
+  root.querySelectorAll('.pqb').forEach(b=>b.onclick=()=>{const ids=b.dataset.ids.split(',');const list=Q.filter(q=>ids.includes(q.id));if(list.length)practiceSheet(note.ch+'｜'+b.dataset.label,list)});
+  root.querySelectorAll('.fc').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+  root.querySelectorAll('.goch').forEach(b=>b.onclick=()=>{const k=NOTES.findIndex(n=>n.ch===b.dataset.ch||n.t===b.dataset.ch);if(k>=0)noteView(k)});
 }
 function notesPage(){
   closeSheet(); window.scrollTo(0,0);
@@ -936,6 +1067,7 @@ function noteView(i){
     <article class="wrap nbody"><p class="nh">${esc(x.ch)}</p><h1>${esc(x.t)}</h1>${mdHTML(x.body)}
       <div class="nend"><button class="readbtn" id="rd" aria-pressed="${isRead(x.ch)}">${isRead(x.ch)?'✓ 這一章已讀完':'讀完了，標示為已讀'}</button></div></article>
     <div class="dock"><div class="wrap"><button class="btn ghost nav" id="prev" ${i>0?'':'disabled'} aria-label="上一章">‹</button>${pbtn||'<span style="flex:1"></span>'}<button class="btn ghost nav" id="next" aria-label="${i<NOTES.length-1?'下一章':'回目錄'}">${i<NOTES.length-1?'›':'目錄'}</button></div></div>`;
+  bindNoteUI(app.querySelector('.nbody'),x);
   $('back').onclick=()=>notesPage();
   $('rd').onclick=()=>{const on=!isRead(x.ch);setRead(x.ch,on);const b=$('rd');b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 這一章已讀完':'讀完了，標示為已讀'};
   $('prev').onclick=()=>noteView(i-1);
