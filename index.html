@@ -932,7 +932,7 @@ function scopeOf(note){
   if(parts.some(p=>p==='錯題複習'))return {wrong:true,label:'錯題複習',list:reviewList()};
   if(parts.some(p=>p==='全部'))return {label:'全部題目',list:Q};
   const ds=[],ks=[],ids=[];
-  parts.forEach(p=>{const t=p.replace(/^題號\s*[:：]\s*/,'');if(/^(D\d|M)-\d{3}$/.test(t)){ids.push(t);return}
+  parts.forEach(p=>{const t=p.replace(/^題號\s*[:：]\s*/,'');if(/^(D\d|M|EX)-\d{3}$/.test(t)){ids.push(t);return}
     const m=p.match(/^(階段|領域)\s*[:：]\s*(.+)$/);if(!m)return;(m[1]==='階段'?ds:ks).push(m[2].trim())});
   const list=Q.filter(q=>ds.includes(q.d)||ks.includes(q.k)||ids.includes(q.id));
   return {label:ds.concat(ks).join('、')||note.t,list};
@@ -987,7 +987,7 @@ deploy:()=>{const R=[['批次預測','準確優先、可離線','貸款評分'],
 };
 /* ===== 講義：Markdown（含區塊語法） ===== */
 function inlineMD(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
-function idList(s){return String(s).split(/[、,，\s]+/).map(x=>x.trim()).filter(x=>/^(D\d|M)-\d{3}$/.test(x))}
+function idList(s){return String(s).split(/[、,，\s]+/).map(x=>x.trim()).filter(x=>/^(D\d|M|EX)-\d{3}$/.test(x))}
 function idRange(ids){const L=[...new Set(ids)].map(x=>{const m=x.match(/^(.+)-(\d{3})$/);return {p:m[1],n:+m[2]}}).sort((a,b)=>a.p<b.p?-1:a.p>b.p?1:a.n-b.n);const out=[];
   L.forEach(x=>{const l=out[out.length-1];if(l&&l.p===x.p&&l.b===x.n-1)l.b=x.n;else out.push({p:x.p,a:x.n,b:x.n})});
   const f=n=>String(n).padStart(3,'0');return out.map(r=>r.a===r.b?`${r.p}-${f(r.a)}`:`${r.p}-${f(r.a)}～${f(r.b)}`).join('、')}
